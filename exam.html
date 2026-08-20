@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจำลองทำข้อสอบ - วิชาศิลปะการใช้ชีวิต (Art of Living)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        rmutl: {
+                            gold: '#D4AF37',
+                            navy: '#0F172A',
+                            accent: '#4F46E5'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.5);
+            border-radius: 8px;
+        }
+        @keyframes pulse-subtle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        .animate-pulse-subtle {
+            animation: pulse-subtle 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+    <header class="glass-dark sticky top-0 z-40 text-white border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="resetToHome()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-emerald-400 flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight bg-gradient-to-r from-emerald-400 to-indigo-300 bg-clip-text text-transparent">
+                        Art of Living Exam Test
+                    </h1>
+                    <p class="text-xs text-slate-400">ระบบคลังข้อสอบวิชาศิลปะการใช้ชีวิต</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <button id="aiGenBtn" onclick="openAiModal()" class="hidden md:flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/30 text-indigo-200 text-sm transition">
+                    <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
+                    <span>สร้างข้อสอบด้วย AI</span>
+                </button>
+                <div id="userInfo" class="text-right text-xs text-slate-300 hidden sm:block border-l border-slate-700 pl-3">
+                    <span class="block text-slate-400">วิชาศิลปะการใช้ชีวิต</span>
+                    <span class="font-medium text-emerald-400">หน่วยเรียนที่ 1 - 3</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
+
+        <!-- SCREEN 1: WELCOME & CONFIG SCREEN -->
+        <div id="homeScreen" class="glass-card rounded-2xl p-6 md:p-8 shadow-2xl my-auto transition-all duration-300">
+            <div class="text-center max-w-2xl mx-auto mb-8">
+                <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold mb-3">
+                    <i class="fa-solid fa-book-open mr-1"></i> เตรียมสอบประจำภาคเรียน
+                </span>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-900 mb-3">
+                    ระบบจำลองทำข้อสอบ วิชาศิลปะการใช้ชีวิต
+                </h2>
+                <p class="text-slate-600 text-sm md:text-base leading-relaxed">
+                    วัดความรู้เพื่อเตรียมความพร้อม ทั้งด้านบริบทการเปลี่ยนแปลงทางสังคม จริยธรรมการดำเนินชีวิต รวมถึงบทบาท หน้าที่ ความรับผิดชอบ และจิตสาธารณะ
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                <!-- Unit 1 Card -->
+                <div onclick="selectCategory('unit1')" id="cat-unit1" class="mode-card cursor-pointer border-2 border-slate-200 hover:border-emerald-500 rounded-xl p-4 transition bg-white/80 hover:shadow-md">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-base mb-2">
+                        <i class="fa-solid fa-users-line"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 mb-1 text-sm">หน่วยที่ 1</h3>
+                    <p class="text-xs text-slate-500 mb-2">บริบทสังคม, ผู้สูงอายุ, ความเหลื่อมล้ำ & โลกร้อน</p>
+                    <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">10 ข้อ</span>
+                </div>
+
+                <!-- Unit 2 Card -->
+                <div onclick="selectCategory('unit2')" id="cat-unit2" class="mode-card cursor-pointer border-2 border-slate-200 hover:border-indigo-500 rounded-xl p-4 transition bg-white/80 hover:shadow-md">
+                    <div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-base mb-2">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 mb-1 text-sm">หน่วยที่ 2</h3>
+                    <p class="text-xs text-slate-500 mb-2">จริยธรรม, อิทธิบาท 4, พรหมวิหาร 4, โคลเบิร์ก</p>
+                    <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">12 ข้อ</span>
+                </div>
+
+                <!-- Unit 3 Card -->
+                <div onclick="selectCategory('unit3')" id="cat-unit3" class="mode-card cursor-pointer border-2 border-slate-200 hover:border-amber-500 rounded-xl p-4 transition bg-white/80 hover:shadow-md">
+                    <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-base mb-2">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 mb-1 text-sm">หน่วยที่ 3</h3>
+                    <p class="text-xs text-slate-500 mb-2">บทบาท หน้าที่ ความรับผิดชอบ และจิตสาธารณะ</p>
+                    <span class="text-xs font-semibold text-amber-600 bg-amber-50 px-2 py-0.5 rounded">10 ข้อ</span>
+                </div>
+
+                <!-- All Units Card -->
+                <div onclick="selectCategory('all')" id="cat-all" class="mode-card cursor-pointer border-2 border-emerald-500 bg-emerald-50/40 rounded-xl p-4 transition hover:shadow-md ring-2 ring-emerald-400/30">
+                    <div class="w-9 h-9 rounded-lg bg-indigo-500 text-white flex items-center justify-center text-base mb-2">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 mb-1 text-sm">ชุดรวมทั้งหมด</h3>
+                    <p class="text-xs text-slate-500 mb-2">สุ่มรวมข้อสอบทุกหน่วยเรียน (บทที่ 1-3)</p>
+                    <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">32 ข้อ</span>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-4 mb-8 border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center space-x-3">
+                    <input type="checkbox" id="timerToggle" class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500" checked>
+                    <label for="timerToggle" class="text-sm font-medium text-slate-700 cursor-pointer">
+                        <i class="fa-regular fa-clock mr-1 text-slate-500"></i> จับเวลาในการทำข้อสอบ (ข้อละ 45 วินาที)
+                    </label>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <input type="checkbox" id="instantFeedbackToggle" class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500" checked>
+                    <label for="instantFeedbackToggle" class="text-sm font-medium text-slate-700 cursor-pointer">
+                        <i class="fa-solid fa-circle-check mr-1 text-slate-500"></i> เฉลยและอธิบายทันทีหลังตอบแต่ละข้อ
+                    </label>
+                </div>
+            </div>
+
+            <!-- Start Button -->
+            <div class="text-center">
+                <button onclick="startQuiz()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white font-bold text-lg shadow-lg shadow-indigo-500/30 transition transform hover:-translate-y-0.5 active:translate-y-0">
+                    <i class="fa-solid fa-play mr-2"></i> เริ่มทำข้อสอบทันที
+                </button>
+            </div>
+        </div>
+
+        <div id="quizScreen" class="hidden glass-card rounded-2xl p-4 md:p-8 shadow-2xl my-auto transition-all duration-300">
+            <!-- Header bar inside quiz -->
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-200">
+                <div class="flex items-center space-x-2">
+                    <span id="questionCategoryTag" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">
+                        หน่วยเรียน
+                    </span>
+                    <span id="questionIndexBadge" class="text-xs text-slate-500 font-medium">
+                        ข้อที่ 1 จาก 10
+                    </span>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div id="timerDisplay" class="flex items-center space-x-1 font-mono font-bold text-amber-600 bg-amber-50 border border-amber-200 px-3 py-1 rounded-lg text-sm">
+                        <i class="fa-regular fa-clock animate-pulse"></i>
+                        <span id="timeLeftStr">00:45</span>
+                    </div>
+                    <button onclick="quitQuiz()" class="text-slate-400 hover:text-rose-500 transition text-sm">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-100 h-2 rounded-full mb-6 overflow-hidden">
+                <div id="progressBar" class="bg-gradient-to-r from-emerald-500 to-indigo-500 h-full w-0 transition-all duration-300"></div>
+            </div>
+
+            <!-- Question Text -->
+            <div class="mb-6">
+                <h3 id="questionText" class="text-lg md:text-xl font-bold text-slate-800 leading-snug mb-3">
+                    คำถามจะปรากฏที่นี่...
+                </h3>
+            </div>
+
+            <!-- Options Grid -->
+            <div id="optionsContainer" class="space-y-3 mb-6">
+                <!-- Options inserted by JS -->
+            </div>
+
+            <!-- Feedback / Explanation Panel -->
+            <div id="explanationBox" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 mb-6 transition-all duration-300">
+                <div class="flex items-start space-x-3">
+                    <div id="explanationIcon" class="text-xl mt-0.5">
+                        <i class="fa-solid fa-circle-check text-emerald-500"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 id="explanationTitle" class="font-bold text-sm mb-1 text-slate-800">คำอธิบายเฉลย:</h4>
+                        <p id="explanationText" class="text-xs md:text-sm text-slate-600 leading-relaxed mb-2">
+                            เนื้อหาคำอธิบาย...
+                        </p>
+                        <button onclick="askAiExplanation()" class="inline-flex items-center text-xs text-indigo-600 hover:text-indigo-800 font-medium cursor-pointer">
+                            <i class="fa-solid fa-sparkles mr-1 text-amber-500"></i> ให้ AI ช่วยอธิบายเพิ่มเติมขยายความ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Navigation -->
+            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                <button id="prevBtn" onclick="prevQuestion()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> ย้อนกลับ
+                </button>
+
+                <button id="nextBtn" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow transition cursor-pointer">
+                    ข้อถัดไป <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="resultScreen" class="hidden glass-card rounded-2xl p-6 md:p-8 shadow-2xl my-auto transition-all duration-300">
+            <div class="text-center mb-8">
+                <div id="badgeIcon" class="w-20 h-20 mx-auto rounded-full bg-amber-100 border-4 border-amber-300 flex items-center justify-center text-amber-500 text-4xl mb-4 shadow-inner">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-900 mb-1">ผลการทดสอบของคุณ</h2>
+                <p id="resultSubtitle" class="text-slate-500 text-sm">รายวิชาศิลปะการใช้ชีวิต (Art of Living)</p>
+            </div>
+
+            <!-- Score Stats Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
+                    <span class="block text-xs text-slate-500 mb-1">คะแนนรวมที่ได้</span>
+                    <span id="scoreText" class="text-2xl md:text-3xl font-extrabold text-emerald-600">0 / 0</span>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
+                    <span class="block text-xs text-slate-500 mb-1">คิดเป็นร้อยละ</span>
+                    <span id="percentageText" class="text-2xl md:text-3xl font-extrabold text-indigo-600">0%</span>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
+                    <span class="block text-xs text-slate-500 mb-1">ตอบถูก</span>
+                    <span id="correctCountText" class="text-2xl md:text-3xl font-extrabold text-emerald-500">0</span>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
+                    <span class="block text-xs text-slate-500 mb-1">ตอบผิด</span>
+                    <span id="wrongCountText" class="text-2xl md:text-3xl font-extrabold text-rose-500">0</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-5 border border-slate-200 mb-8">
+                <h4 class="font-bold text-slate-800 text-sm mb-3 flex items-center">
+                    <i class="fa-solid fa-chart-pie text-indigo-500 mr-2"></i> สรุปผลวิเคราะห์แยกตามหน่วยเรียน
+                </h4>
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-700">หน่วยที่ 1: บริบทสังคมและการเปลี่ยนแปลง</span>
+                            <span id="unit1ScoreTag" class="text-slate-600">0/0 (0%)</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                            <div id="unit1Bar" class="bg-emerald-500 h-full w-0 transition-all duration-500"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-700">หน่วยที่ 2: จริยธรรมในการดำเนินชีวิต</span>
+                            <span id="unit2ScoreTag" class="text-slate-600">0/0 (0%)</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                            <div id="unit2Bar" class="bg-indigo-500 h-full w-0 transition-all duration-500"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-700">หน่วยที่ 3: บทบาท หน้าที่ และความรับผิดชอบ</span>
+                            <span id="unit3ScoreTag" class="text-slate-600">0/0 (0%)</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                            <div id="unit3Bar" class="bg-amber-500 h-full w-0 transition-all duration-500"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="recommendationBox" class="mt-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800 leading-relaxed">
+                    <!-- Diagnostic suggestion -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button onclick="resetToHome()" class="px-6 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 transition text-sm cursor-pointer">
+                    <i class="fa-solid fa-house mr-1"></i> กลับหน้าหลัก
+                </button>
+                <button onclick="reviewAnswers()" class="px-6 py-3 rounded-xl bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100 border border-indigo-200 transition text-sm cursor-pointer">
+                    <i class="fa-solid fa-list-check mr-1"></i> ตรวจทานเฉลยทุกข้อ
+                </button>
+                <button onclick="startQuiz()" class="px-6 py-3 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-500 shadow-lg shadow-emerald-600/30 transition text-sm cursor-pointer">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> สอบใหม่อีกครั้ง
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- AI Generator Modal -->
+    <div id="aiModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-card w-full max-w-lg rounded-2xl p-6 shadow-2xl relative border border-white/20">
+            <button onclick="closeAiModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div class="flex items-center space-x-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-800">สร้างข้อสอบเพิ่มเติมด้วย Gemini AI</h3>
+                    <p class="text-xs text-slate-500">เลือกหัวข้อเพื่อสร้างชุดคำถามใหม่ตามต้องการ</p>
+                </div>
+            </div>
+
+            <div class="space-y-4 mb-6">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">เลือกหัวข้อบทเรียน:</label>
+                    <select id="aiTopicSelect" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-indigo-500">
+                        <option value="หน่วยที่ 1 บริบทสังคมไทย สังคมผู้สูงอายุ ความเหลื่อมล้ำ เทคโนโลยีเปลี่ยนโลก โลกร้อน">หน่วยที่ 1: สังคมและการเปลี่ยนแปลง</option>
+                        <option value="หน่วยที่ 2 จริยธรรมการดำเนินชีวิต อิทธิบาท4 วุฒิธรรม4 พรหมวิหาร4 ฆราวาสธรรม4 โคลเบิร์ก">หน่วยที่ 2: จริยธรรมในการดำเนินชีวิต</option>
+                        <option value="หน่วยที่ 3 บทบาท หน้าที่ ความรับผิดชอบ และจิตสาธารณะ Public Mind">หน่วยที่ 3: บทบาท หน้าที่ และความรับผิดชอบ</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">จำนวนข้อคำถาม:</label>
+                    <select id="aiCountSelect" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-indigo-500">
+                        <option value="3">3 ข้อ (ทดสอบรวดเร็ว)</option>
+                        <option value="5" selected>5 ข้อ (กำลังดี)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="generateAiQuestionsBtn" onclick="generateAiQuiz()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white font-bold text-sm shadow-md transition cursor-pointer">
+                <i class="fa-solid fa-sparkles mr-2"></i> สร้างแบบทดสอบเลย
+            </button>
+        </div>
+    </div>
+
+    <!-- AI Explanation Modal -->
+    <div id="aiExplainModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-card w-full max-w-xl rounded-2xl p-6 shadow-2xl relative max-h-[80vh] flex flex-col">
+            <button onclick="closeAiExplainModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div class="flex items-center space-x-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-800">AI คำอธิบายเชิงลึก</h3>
+                    <p class="text-xs text-slate-500">ระบบอธิบายหลักการและเชื่อมโยงเนื้อหาโดยวิเคราะห์บริบทคำถาม</p>
+                </div>
+            </div>
+
+            <div id="aiExplainContent" class="flex-1 overflow-y-auto custom-scrollbar p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs md:text-sm text-slate-700 leading-relaxed">
+                <!-- AI text will stream here -->
+                <div class="flex items-center justify-center py-8 text-slate-400 space-x-2">
+                    <i class="fa-solid fa-circle-notch fa-spin text-indigo-500 text-2xl"></i>
+                    <span>กำลังวิเคราะห์และเรียบเรียงคำอธิบาย...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const QUESTION_BANK = [
+            // UNIT 1 QUESTIONS (10 ข้อ)
+            {
+                id: 'u1_1',
+                unit: 1,
+                unitTitle: 'หน่วยที่ 1: บริบทสังคมและการเปลี่ยนแปลง',
+                question: 'ประเทศไทยถูกจัดให้อยู่ในสถานะ "สังคมผู้สูงอายุโดยสมบูรณ์" (Aged Society) เนื่องจากสัดส่วนประชากรผู้สูงอายุ (60 ปีขึ้นไป) มีสัดส่วนเท่าใด?',
+                options: [
+                    'เกินกว่าร้อยละ 10 ของประชากรทั้งหมด',
+                    'เกินกว่าร้อยละ 14 ของประชากรทั้งหมด',
+                    'เกินกว่าร้อยละ 20 ของประชากรทั้งหมด',
+                    'เกินกว่าร้อยละ 28 ของประชากรทั้งหมด'
+                ],
+                correct: 2,
+                explanation: 'สังคมผู้สูงอายุโดยสมบูรณ์ (Aged Society) หมายถึง สังคมที่มีประชากรอายุ 60 ปีขึ้นไปมากกว่าร้อยละ 20 ของประชากรทั้งหมด หรืออายุ 65 ปีขึ้นไปมากกว่าร้อยละ 14'
+            },
+            {
+                id: 'u1_2',
+                unit: 1,
+                unitTitle: 'หน่วยที่ 1: บริบทสังคมและการเปลี่ยนแปลง',
+                question: 'ปัจจัยสำคัญในข้อใด **ไม่ใช่** สาเหตุหลักที่ทำให้โครงสร้างประชากรไทยเข้าสู่สังคมสูงวัยอย่างรวดเร็ว?',
+                options: [
+                    'ความก้าวหน้าทางการแพทย์ที่ทำให้คนอายุยืนยาวขึ้น',
+                    'อัตราการเจริญพันธุ์ (การเกิด) ลดลงอย่างต่อเนื่อง',
+                    'ค่านิยมคนรุ่นใหม่ที่แต่งงานช้าลงหรือครองตัวเป็นโสด',
+                    'การย้ายถิ่นฐานของวัยแรงงานออกไปต่างประเทศอย่างมหาศาล'
+                ],
+                correct: 3,
+                explanation: 'สาเหตุหลักของสังคมสูงวัยไทยเกิดจากเทคโนโลยีทางการแพทย์ดีขึ้นคนอายุยืนขึ้น และอัตราการเกิดต่ำจากค่านิยมครองโสด/แต่งงานช้าลง ไม่เกี่ยวกับการย้ายถิ่นฐานไปต่างประเทศ'
+            },
+            {
+                id: 'u1_3',
+                unit: 1,
+                unitTitle: 'หน่วยที่ 1: บริบทสังคมและการเปลี่ยนแปลง',
+                question: 'ข้อใดอธิบายลักษณะของ "ครอบครัวข้ามรุ่น" (Skip-generation family) ในบริบทสังคมไทยยุคใหม่ได้ถูกต้องที่สุด?',
+                options: [
+                    'ครอบครัวที่มีปู่ย่าตาทวด พ่อแม่ และลูก อาศัยอยู่รวมกัน 3 รุ่น',
+                    'ครอบครัวที่ปู่ย่า/ตายาย เลี้ยงดูหลาน โดยไม่มีพ่อแม่อาศัยอยู่ด้วยเนื่องจากไปทำงานต่างพื้นที่',
+                    'ครอบครัวที่มีเพียงพ่อหรือแม่คนเดียวเลี้ยงดูลูก',
+                    'ครอบครัวเพศหลากหลายที่รับบุตรบุญธรรมมาเลี้ยงดู'
+                ],
+                correct: 1,
+                explanation: 'ครอบครัวข้ามรุ่น คือครอบครัวที่ละเว้นรุ่นพ่อแม่ โดยมีรุ่นปู่ย่าตายายอาศัยอยู่กับหลานตามลำพัง ซึ่งพบมากขึ้นในชนบทเนื่องจากคนรุ่นพ่อแม่เข้ามาทำงานในเมือง'
+            },
+            {
+                id: 'u1_4',
+                unit: 1,
+                unitTitle: 'หน่วยที่ 1: บริบทสังคมและการเปลี่ยนแปลง',
+                question: 'การปฏิวัติอุตสาหกรรมครั้งที่ 4 (4th Industrial Revolution - 4IR) มีจุดเด่นสำคัญในเรื่องใด?',
+                options: [
+                    'การนำเครื่องจักรสตรีมและแรงงานน้ำมาใช้ในโรงงาน',
+                    'การนำพลังงานไฟฟ้าและการผลิตจำนวนมากมาใช้',
+                    'การผสานเทคโนโลยีดิจิทัล ปัญญาประดิษฐ์ (AI) หุ่นยนต์ และชีวเทคโนโลยีเข้าด้วยกัน',
+                    'การพัฒนาอินเทอร์เน็ตความเร็วสูงยุค 2G/3G'
+                ],
+                correct: 2,
+                explanation: '4IR คือยุคของการผสานโลกกายภาพ ดิจิทัล และชีวภาพเข้าด้วยกัน เช่น AI, IoT, Automation และ Biotechnology'
+            },
+            {
+                id: 'u1_5',
+                unit: 1,
+                unitTitle: 'หน่วยที่ 1: บริบทสังคมและการเปลี่ยนแปลง',
+                question: 'ปัญหาความเหลื่อมล้ำทางสังคมไทย มักเป็นปัญหาเชิงโครงสร้างในหลายมิติ ยกเว้นข้อใด?',
+                options: [
+                    'การกระจายรายได้และโอกาสการเข้าถึงทรัพยากร',
+                    'ความเหลื่อมล้ำด้านคุณภาพการศึกษาและเทคโนโลยี',
+                    'การกำหนดให้ทุกคนต้องมีความคิดเห็นทางการเมืองแบบเดียวกัน',
+                    'ความเหลื่อมล้ำเชิงพื้นที่และสิทธิทางกฎหมาย'
+                ],
+                correct: 2,
+                explanation: 'ความเหลื่อมล้ำเชิงโครงสร้างครอบคลุมด้านเศรษฐกิจ การศึกษา สิทธิ สวัสดิการ และพื้นที่ แต่การบังคับความคิดเห็นทางการเมืองไม่ใช่ประเด็นโครงสร้างความเหลื่อมล้ำตามบทเรียน'
+            },
+            {
+                id: 'u1_6',
+                unit: 1,
+                unitTitle: 'หน่วยที่ 1: บริบทสังคมและการเปลี่ยนแปลง',
+                question: 'ปรากฏการณ์สภาวะโลกร้อน (Climate Change) ส่งผลกระทบโดยตรงต่อวิถีชีวิตคนไทยในข้อใดมากที่สุด?',
+                options: [
+                    'ทำให้ราคาสินค้าไอทีแพงขึ้น',
+                    'กระทบต่อความมั่นคงทางอาหาร ผลผลิตทางการเกษตร และภัยธรรมชาติที่รุนแรงขึ้น',
+                    'ทำให้โครงสร้างครอบครัวเปลี่ยนเป็นครอบครัวเดี่ยว',
+                    'ทำให้จำนวนผู้สูงอายุเพิ่มขึ้นอย่างมีนัยสำคัญ'
+                ],
+                correct: 1,
+                explanation: 'Climate Change ส่งผลต่อสภาพภูมิอากาศแปรปรวน ภัยแล้ง น้ำท่วม ซึ่งกระทบโดยตรงต่อภาคเกษตรกรรมและความมั่นคงทางอาหาร'
+            },
+            {
+                id: 'u1_7',
+                unit: 1,
+                unitTitle: 'หน่วยที่ 1: บริบทสังคมและการเปลี่ยนแปลง',
+                question: 'สถานการณ์สังคมไทยที่แต่งงานช้าลง มีลูกน้อยลง ส่งผลกระทบเชิงเศรษฐกิจในอนาคตอย่างไร?',
+                options: [
+                    'อัตราการเสียภาษีของประชาชนลดลงเท่ากับศูนย์',
+                    'วัยแรงงานลดลง ภาระการดูแลผู้สูงอายุต่อวัยแรงงาน (Dependency Ratio) สูงขึ้น',
+                    'เกิดภาวะว่างงานขยายตัวเพิ่มขึ้นอย่างรวดเร็ว',
+                    'รัฐบาลมั่งคั่งขึ้นเพราะไม่ต้องจ่ายงบประมาณการศึกษา'
+                ],
+                correct: 1,
+                explanation: 'เมื่อเด็กเกิดน้อยลง ในอนาคตวัยแรงงานจะลดลง ทำให้ประชากรวัยทำงานต้องแบกรับค่าใช้จ่ายและภาษีเพื่อดูแลผู้สูงอายุในสัดส่วนที่สูงขึ้นมาก'
+            },
+            {
+                id: 'u1_8',
+                unit: 1,
+                unitTitle: 'หน่วยที่ 1: บริบทสังคมและการเปลี่ยนแปลง',
+                question: 'ค่านิยมความเป็น "ปัจเจกนิยม" (Individualism) ที่สูงขึ้นในสังคมเมือง ส่งผลอย่างไรต่อความสัมพันธ์ทางสังคม?',
+                options: [
+                    'เน้นความสัมพันธ์พึ่งพาอาศัยกันเหมือนสังคมชนบท',
+                    'พึ่งพาตนเองมากขึ้น ความผูกพันเชิงชุมชนลดลง และการตัดสินใจแยกทางกันง่ายขึ้น',
+                    'ทำให้คนในสังคมปฏิบัติตามกฎระเบียบอย่างเคร่งครัดขึ้น',
+                    'ทำให้เกิดระบบครอบครัวขยายขนาดใหญ่ขึ้น'
+                ],
+                correct: 1,
+                explanation: 'ปัจเจกนิยมมุ่งเน้นความต้องการและความเป็นอิสระของบุคคล ทำให้ความผูกพันในครอบครัว/ชุมชนลดลง'
+            },
+            {
+                id: 'u1_9',
+                unit: 1,
+                unitTitle: 'หน่วยที่ 1: บริบทสังคมและการเปลี่ยนแปลง',
+                question: 'ข้อใดคือแนวทางการปรับตัวของนักศึกษาเพื่อรับมือกับความผันผวนในยุค Disruptive Technology ได้ดีที่สุด?',
+                options: [
+                    'ยึดมั่นในความรู้เดิมที่เรียนมาในระดับชั้นมัธยมศึกษาเท่านั้น',
+                    'พัฒนาทักษะ Reskill / Upskill และฝึกฝนการเรียนรู้ตลอดชีวิต (Lifelong Learning)',
+                    'หลีกเลี่ยงการใช้เทคโนโลยีปัญญาประดิษฐ์ (AI) ทุกรูปแบบ',
+                    'รอให้หน่วยงานรัฐบาลเป็นผู้จัดหาอาชีพให้หลังจบการศึกษา'
+                ],
+                correct: 1,
+                explanation: 'ในยุคที่เทคโนโลยีเปลี่ยนแปลงรวดเร็ว การ Reskill/Upskill และการเรียนรู้ตลอดชีวิตเป็นหัวใจสำคัญ'
+            },
+            {
+                id: 'u1_10',
+                unit: 1,
+                unitTitle: 'หน่วยที่ 1: บริบทสังคมและการเปลี่ยนแปลง',
+                question: 'ข้อใดกล่าวถึงคำว่า "Super-Aged Society" (สังคมผู้สูงอายุระดับสุดยอด) ได้ถูกต้อง?',
+                options: [
+                    'สังคมที่มีสัดส่วนผู้สูงอายุ 65 ปีขึ้นไปเกินกว่าร้อยละ 20 ของประชากร',
+                    'สังคมที่มีสัดส่วนผู้สูงอายุ 60 ปีขึ้นไปเท่ากับร้อยละ 10 ของประชากร',
+                    'สังคมที่ไม่มีเด็กเกิดใหม่เลยในรอบปี',
+                    'สังคมที่มีสัดส่วนวัยแรงงานมากกว่าผู้สูงอายุ 5 เท่า'
+                ],
+                correct: 0,
+                explanation: 'Super-Aged Society คือสังคมที่มีประชากรอายุ 65 ปีขึ้นไปเกินกว่าร้อยละ 20 ของประชากรทั้งหมด'
+            },
+
+            // UNIT 2 QUESTIONS (12 ข้อ)
+            {
+                id: 'u2_1',
+                unit: 2,
+                unitTitle: 'หน่วยที่ 2: จริยธรรมในการดำเนินชีวิต',
+                question: 'นักศึกษาต้องการประสบความสำเร็จในการเรียน ควรอิงหลักธรรม "อิทธิบาท 4" ข้อใดคือการจัดลำดับที่ถูกต้อง?',
+                options: [
+                    'ฉันทะ - วิริยะ - จิตตะ - วิมังสา',
+                    'เมตตา - กรุณา - มุทิตา - อุเบกขา',
+                    'สัจจะ - ทมะ - ขันติ - จาคะ',
+                    'ศรัทธา - ศีล - จาคะ - ปัญญา'
+                ],
+                correct: 0,
+                explanation: 'อิทธิบาท 4 ประกอบด้วย ฉันทะ (รักงาน), วิริยะ (เพียรพยายาม), จิตตะ (เอาใจใส่), วิมังสา (พิจารณาไตร่ตรอง)'
+            },
+            {
+                id: 'u2_2',
+                unit: 2,
+                unitTitle: 'หน่วยที่ 2: จริยธรรมในการดำเนินชีวิต',
+                question: 'หลักธรรมข้อใดใน "วุฒิธรรม 4" ที่เน้นการรู้จักคิดอย่างถูกวิธี คิดอย่างมีเหตุผลและรอบคอบ?',
+                options: [
+                    'สัปปุริสสังเสวะ (การคบคนดี)',
+                    'สัทธัมมัสสวนะ (การฟังคำสั่งสอน)',
+                    'โยนิโสมนสิการ (การคิดพิจารณาอย่างแยบคาย)',
+                    'ธรรมานุธรรมปฏิบัติ (การปฏิบัติธรรมสมควรแก่ธรรม)'
+                ],
+                correct: 2,
+                explanation: 'โยนิโสมนสิการ หมายถึง การทำในใจโดยแยบคาย คิดอย่างมีระบบและมีเหตุผล'
+            },
+            {
+                id: 'u2_3',
+                unit: 2,
+                unitTitle: 'หน่วยที่ 2: จริยธรรมในการดำเนินชีวิต',
+                question: 'นาย ก. เห็นเพื่อนร่วมงานได้รับโปรโมชั่นเลื่อนตำแหน่ง จึงเข้าไปแสดงความยินดีด้วยความจริงใจโดยไม่ริษยา สอดคล้องกับ "พรหมวิหาร 4" ข้อใด?',
+                options: ['เมตตา', 'กรุณา', 'มุทิตา', 'อุเบกขา'],
+                correct: 2,
+                explanation: 'มุทิตา คือความพลอยยินดีเมื่อผู้อื่นได้ดี ไม่อิจฉาริษยา'
+            },
+            {
+                id: 'u2_4',
+                unit: 2,
+                unitTitle: 'หน่วยที่ 2: จริยธรรมในการดำเนินชีวิต',
+                question: 'ข้อใดหมายถึง "เมตตาวจีกรรม" ตามหลักสาราณียธรรม 6?',
+                options: [
+                    'การพูดจาด้วยความรัก ความปรารถนาดี และให้กำลังใจกัน',
+                    'การกระทำทางกายช่วยเหลือกัน',
+                    'การคิดดีและมองโลกในแง่ดีต่อกัน',
+                    'การแบ่งปันผลประโยชน์อย่างยุติธรรม'
+                ],
+                correct: 0,
+                explanation: 'เมตตาวจีกรรม คือการพูดแต่สิ่งที่ดีงาม พูดด้วยความรักความปรารถนาดี และให้กำลังใจกันในยามวิกฤต'
+            },
+            {
+                id: 'u2_5',
+                unit: 2,
+                unitTitle: 'หน่วยที่ 2: จริยธรรมในการดำเนินชีวิต',
+                question: 'หลักธรรมสำหรับผู้ครองเรือนหรือชีวิตคู่ "ฆราวาสธรรม 4" ประกอบด้วยข้อใด?',
+                options: [
+                    'สัจจะ - ทมะ - ขันติ - จาคะ',
+                    'ทาน - ปิยวาจา - อัตถจริยา - สมานัตตตา',
+                    'ฉันทะ - วิริยะ - จิตตะ - วิมังสา',
+                    'ศีล - สมาธิ - ปัญญา - วิมุตติ'
+                ],
+                correct: 0,
+                explanation: 'ฆราวาสธรรม 4 ได้แก่ สัจจะ (ซื่อสัตย์), ทมะ (ฝึกตน/ข่มใจ), ขันติ (อดทน), จาคะ (เสียสละ)'
+            },
+            {
+                id: 'u2_6',
+                unit: 2,
+                unitTitle: 'หน่วยที่ 2: จริยธรรมในการดำเนินชีวิต',
+                question: 'ตามทฤษฎีพัฒนาการทางจริยธรรมของ "ลอเรนซ์ โคลเบิร์ก" บุคคลที่ทำความดีเพื่อหลีกเลี่ยงการถูกลงโทษ อยู่ในระดับใด?',
+                options: [
+                    'ระดับก่อนกฎเกณฑ์สังคม (Pre-conventional)',
+                    'ระดับตามกฎเกณฑ์สังคม (Conventional)',
+                    'ระดับเหนือกฎเกณฑ์สังคม (Post-conventional)',
+                    'ระดับสากลนิยม'
+                ],
+                correct: 0,
+                explanation: 'ระดับก่อนกฎเกณฑ์สังคม (Pre-conventional) เป็นขั้นแรกที่เด็กหรือบุคคลตัดสินความถูกผิดจากผลลัพธ์ทางกายภาพ เช่น กลัวถูกทำโทษหรืออยากได้รางวัล'
+            },
+            {
+                id: 'u2_7',
+                unit: 2,
+                unitTitle: 'หน่วยที่ 2: จริยธรรมในการดำเนินชีวิต',
+                question: 'คู่สมรสที่มีความเชื่อ ศรัทธา และระดับปัญญาเสมอกัน ทำให้ใช้ชีวิตคู่ร่วมกันได้ราบรื่น ตรงกับหลักธรรมใด?',
+                options: ['อิทธิบาท 4', 'สมชีวิธรรม 4', 'สังคหวัตถุ 4', 'อริยสัจ 4'],
+                correct: 1,
+                explanation: 'สมชีวิธรรม คือธรรมที่ทำให้คู่สมรสมีชีวิตสอดคล้องกลมกลืนกัน ได้แก่ สมสัทธา สมศีลา สมจาคา สมปัญญา'
+            },
+            {
+                id: 'u2_8',
+                unit: 2,
+                unitTitle: 'หน่วยที่ 2: จริยธรรมในการดำเนินชีวิต',
+                question: 'ข้อใดอธิบายความหมายของคำว่า "จริยธรรม" ได้ชัดเจนที่สุด?',
+                options: [
+                    'ความรู้สึกนึกคิดภายในจิตใจมนุษย์',
+                    'หลักความประพฤติปฏิบัติที่แสดงออกถูกต้องตามศีลธรรมและกรอบสังคม',
+                    'กฎหมายสูงสุดของประเทศที่บังคับใช้กับทุกคน',
+                    'พิธีกรรมทางศาสนาที่ปฏิบัติสืบต่อกันมา'
+                ],
+                correct: 1,
+                explanation: 'จริยธรรมคือการแสดงออกทางการประพฤติปฏิบัติที่ถูกต้องอยู่ในกรอบศีลธรรมและบรรทัดฐานของสังคม'
+            },
+            {
+                id: 'u2_9',
+                unit: 2,
+                unitTitle: 'หน่วยที่ 2: จริยธรรมในการดำเนินชีวิต',
+                question: 'หากบุคคลปฏิบัติตามกฎระเบียบ กฎหมาย และหน้าที่ของพลเมืองอย่างเคร่งครัดเพราะยึดถือบรรทัดฐานสังคม ตามทฤษฎีโคลเบิร์กจัดอยู่ในระดับใด?',
+                options: [
+                    'ระดับก่อนกฎเกณฑ์สังคม',
+                    'ระดับตามกฎเกณฑ์สังคม (Conventional Level)',
+                    'ระดับเหนือกฎเกณฑ์สังคม',
+                    'ระดับมโนธรรมขั้นสูงสุด'
+                ],
+                correct: 1,
+                explanation: 'ระดับตามกฎเกณฑ์สังคม (Conventional) เน้นทำตามกฎระเบียบ กฎหมาย และบทบาทหน้าที่เพื่อรักษาระเบียบของสังคม'
+            },
+            {
+                id: 'u2_10',
+                unit: 2,
+                unitTitle: 'หน่วยที่ 2: จริยธรรมในการดำเนินชีวิต',
+                question: 'หลักธรรมในพระพุทธศาสนาขั้นต้นสำหรับคฤหัสถ์ทั่วไปในการรักษาสังคมให้อยู่ร่วมกันอย่างปกติสุขคือข้อใด?',
+                options: ['ศีล 5 และเบญจธรรม', 'อริยมรรคมีองค์ 8', 'ไตรสิกขาขั้นสูง', 'ฌานสมาบัติ'],
+                correct: 0,
+                explanation: 'ศีล 5 และเบญจธรรม เป็นหลักจริยธรรมขั้นพื้นฐาน (นิจศีล) ที่ช่วยให้มนุษย์อยู่ร่วมกันอย่างสันติสุข'
+            },
+            {
+                id: 'u2_11',
+                unit: 2,
+                unitTitle: 'หน่วยที่ 2: จริยธรรมในการดำเนินชีวิต',
+                question: 'ข้อใดเป็นตัวอย่างของการละเมิด "จริยธรรมวิชาชีพ" ที่ชัดเจนที่สุด?',
+                options: [
+                    'พนักงานออฟฟิศมาทำงานสายเนื่องจากรถติดอุบัติเหตุ',
+                    'เจ้าหน้าที่รัฐเรียกรับสินบนเพื่อแลกกับการอำนวยความสะดวกทางกฎหมาย',
+                    'นักศึกษาอ่านหนังสือเตรียมสอบไม่ทัน',
+                    'พ่อค้าแม่ค้าขายสินค้าราคาตามกลไกตลาด'
+                ],
+                correct: 1,
+                explanation: 'การเรียกรับสินบนและการทุจริตคดโกงถือเป็นการผิดจริยธรรมวิชาชีพและกฎหมายอย่างร้ายแรง'
+            },
+            {
+                id: 'u2_12',
+                unit: 2,
+                unitTitle: 'หน่วยที่ 2: จริยธรรมในการดำเนินชีวิต',
+                question: 'การฝึกควบคุมอารมณ์และข่มใจตนเองไม่ให้โกรธหรือหลงไปตามสิ่งเร้า ตรงกับหลัก "ฆราวาสธรรม 4" ข้อใด?',
+                options: ['สัจจะ', 'ทมะ', 'ขันติ', 'จาคะ'],
+                correct: 1,
+                explanation: 'ทมะ คือการฝึกฝนปรับปรุงตนเอง รู้จักข่มใจ ควบคุมอารมณ์ และปรับตัวเข้ากับสภาพแวดล้อม'
+            },
+
+            // UNIT 3 QUESTIONS (10 ข้อ) - เพิ่มเติมจากเนื้อหาใหม่ที่ส่งมา
+            {
+                id: 'u3_1',
+                unit: 3,
+                unitTitle: 'หน่วยที่ 3: บทบาท หน้าที่ และความรับผิดชอบ',
+                question: 'คำว่า "สถานภาพ" (Status) ตามความหมายทางสังคมวิทยา หมายถึงข้อใด?',
+                options: [
+                    'พฤติกรรมที่สังคมคาดหวังให้บุคคลปฏิบัติ',
+                    'ตำแหน่งหรือฐานะของบุคคลในโครงสร้างทางสังคมที่ได้มาจากกลุ่ม',
+                    'ความรู้สึกผิดชอบชั่วดีภายในจิตใจของมนุษย์',
+                    'กฎเกณฑ์และกฎหมายที่รัฐบาลประกาศใช้'
+                ],
+                correct: 1,
+                explanation: 'สถานภาพ (Status) หมายถึง ตำแหน่งหรือฐานะของบุคคลในโครงสร้างทางสังคม เช่น เป็นพ่อ เป็นครู เป็นตำรวจ ซึ่งมาพร้อมกับสิทธิและหน้าที่'
+            },
+            {
+                id: 'u3_2',
+                unit: 3,
+                unitTitle: 'หน่วยที่ 3: บทบาท หน้าที่ และความรับผิดชอบ',
+                question: 'ข้อใดคือ "สถานภาพที่ได้มาโดยการกระทำ" (Achieved Status)?',
+                options: [
+                    'เพศหญิง / เพศชาย',
+                    'เชื้อชาติไทย / เชื้อชาติจีน',
+                    'วุฒิการศึกษาปริญญาตรี / ตำแหน่งอาจารย์',
+                    'สถานภาพทางเครือญาติที่เป็นบุตรโดยสายโลหิต'
+                ],
+                correct: 2,
+                explanation: 'สถานภาพโดยการกระทำ (Achieved Status) คือสถานภาพที่ได้มาด้วยความสามารถ ความพยายาม หรือการแข่งขัน เช่น วุฒิการศึกษาและอาชีพ'
+            },
+            {
+                id: 'u3_3',
+                unit: 3,
+                unitTitle: 'หน่วยที่ 3: บทบาท หน้าที่ และความรับผิดชอบ',
+                question: 'ปรากฏการณ์ที่บุคคลมีหลายสถานภาพในเวลาเดียวกัน จนทำให้เกิดความลำบากในการตัดสินใจว่าจะปฏิบัติบทบาทใดก่อนหลัง เรียกว่าอะไร?',
+                options: [
+                    'ความขัดกันของสถานภาพ (Status Conflict)',
+                    'การเลื่อนไหลทางสังคม (Social Mobility)',
+                    'ภาวะการเจริญพันธุ์ลดลง',
+                    'ความไร้ระเบียบทางสังคม (Anomie)'
+                ],
+                correct: 0,
+                explanation: 'ความขัดกันของสถานภาพ เกิดขึ้นเมื่อบุคคลมีหลายสถานภาพพร้อมกันจนทำให้ยากต่อการจัดการเวลาหรือการปฏิบัติตน เช่น เป็นทั้งนักศึกษาและคนทำงานในเวลาเดียวกัน'
+            },
+            {
+                id: 'u3_4',
+                unit: 3,
+                unitTitle: 'หน่วยที่ 3: บทบาท หน้าที่ และความรับผิดชอบ',
+                question: 'ข้อใดให้ความหมายของ "บทบาท" (Role) ได้ถูกต้องที่สุด?',
+                options: [
+                    'ตำแหน่งหน้าที่การงานที่ได้รับมอบหมายจากรัฐบาล',
+                    'พฤติกรรมการปฏิบัติตนที่สังคมคาดหวังตามสถานภาพของบุคคลนั้นๆ',
+                    'กฎหมายลายลักษณ์อักษรที่มีบทลงโทษชัดเจน',
+                    'ค่านิยมและประเพณีดั้งเดิมของท้องถิ่น'
+                ],
+                correct: 1,
+                explanation: 'บทบาท (Role) คือพฤติกรรมที่สังคมคาดหวังว่าบุคคลที่ดำรงสถานภาพนั้นๆ จะต้องแสดงออกหรือปฏิบัติ'
+            },
+            {
+                id: 'u3_5',
+                unit: 3,
+                unitTitle: 'หน่วยที่ 3: บทบาท หน้าที่ และความรับผิดชอบ',
+                question: 'ข้อใดคือลักษณะของบุคคลที่มี "ความรับผิดชอบต่ำ" ตามคำอธิบายในบทเรียน?',
+                options: [
+                    'มีความเพียรพยายามและตั้งใจทำเป้าหมายให้สำเร็จ',
+                    'ชอบปฏิเสธหรือหลีกเลี่ยงความรับผิดชอบ ชอบโทษผู้อื่นหรือสิ่งแวดล้อม',
+                    'ตรงต่อเวลาและมีวินัยในตนเองสูง',
+                    'ยอมรับข้อผิดพลาดและพร้อมปรับปรุงแก้ไขเสมอ'
+                ],
+                correct: 1,
+                explanation: 'ลักษณะผู้มีความรับผิดชอบต่ำมักขาดเป้าหมาย เฉื่อยชา ชอบโทษผู้อื่น และหลีกเลี่ยงภาระหน้าที่'
+            },
+            {
+                id: 'u3_6',
+                unit: 3,
+                unitTitle: 'หน่วยที่ 3: บทบาท หน้าที่ และความรับผิดชอบ',
+                question: 'ข้อใดคือ "ความรับผิดชอบต่อตนเอง" ในด้านการรักษาสุขภาพอนามัย?',
+                options: [
+                    'การไปเลือกตั้งสมาชิกสภาผู้แทนราษฎร',
+                    'การดูแลรักษาร่างกาย ออกกำลังกายสม่ำเสมอ และไม่นำตนไปเสี่ยงต่อโรค',
+                    'การชำระภาษีอากรให้แก่รัฐบาลตามกำหนด',
+                    'การดูแลช่วยเหลือคนในครอบครัวยามเจ็บป่วย'
+                ],
+                correct: 1,
+                explanation: 'ความรับผิดชอบต่อตนเองด้านสุขภาพคือการดูแลร่างกาย ออกกำลังกาย และหลีกเลี่ยงพฤติกรรมเสี่ยง'
+            },
+            {
+                id: 'u3_7',
+                unit: 3,
+                unitTitle: 'หน่วยที่ 3: บทบาท หน้าที่ และความรับผิดชอบ',
+                question: 'ข้อใดคือความหมายของ "จิตสาธารณะ" (Public Mind)?',
+                options: [
+                    'การคิดคำนึงถึงประโยชน์ส่วนตนและครอบครัวเป็นหลัก',
+                    'การมีจิตสำนึกรับผิดชอบต่อส่วนรวม เสียสละ และเอื้อเฟื้อเผื่อแผ่เพื่อประโยชน์สาธารณะ',
+                    'การมีความรู้ความสามารถทางวิชาการระดับสูง',
+                    'การยึดถือวัฒนธรรมประเพณีโบราณอย่างเคร่งครัด'
+                ],
+                correct: 1,
+                explanation: 'จิตสาธารณะ (Public Mind) คือการมีจิตสำนึกทางสังคม รู้จักเสียสละเพื่อส่วนรวม และตระหนักถึงปัญหาของสังคม'
+            },
+            {
+                id: 'u3_8',
+                unit: 3,
+                unitTitle: 'หน่วยที่ 3: บทบาท หน้าที่ และความรับผิดชอบ',
+                question: 'องค์ประกอบพื้นฐานของคนที่มีจิตสาธารณะ ประกอบด้วยพฤติกรรมสำคัญในข้อใด?',
+                options: [
+                    'การช่วยเหลือผู้อื่น การเสียสละต่อส่วนรวม และความมุ่งมั่นพัฒนาสังคม',
+                    'การแข่งขันชิงดีชิงเด่นเพื่อความก้าวหน้าส่วนบุคคล',
+                    'การเก็บตัวเงียบไม่ยุ่งเกี่ยวกับปัญหาของผู้อื่น',
+                    'การยึดมั่นผลกำไรสูงสุดทางธุรกิจ'
+                ],
+                correct: 0,
+                explanation: 'องค์ประกอบจิตสาธารณะตามบทเรียน ได้แก่ การช่วยเหลือผู้อื่น การเสียสละต่อส่วนรวม และความมุ่งมั่นพัฒนาสังคม'
+            },
+            {
+                id: 'u3_9',
+                unit: 3,
+                unitTitle: 'หน่วยที่ 3: บทบาท หน้าที่ และความรับผิดชอบ',
+                question: 'หากสมาชิกในสังคมขาดจิตสาธารณะ จะส่งผลกระทบในระดับประเทศชาติอย่างไร?',
+                options: [
+                    'ประเทศชาติพัฒนาอย่างก้าวกระโดดทันที',
+                    'เกิดความขัดแย้งทางการเมือง การทุจริตคอร์รัปชัน และประเทศชาติล้าหลัง',
+                    'ประชาชนมีความรักใคร่สามัคคีกลมเกลียวกันมากขึ้น',
+                    'ทรัพยากรธรรมชาติอุดมสมบูรณ์เพิ่มขึ้น'
+                ],
+                correct: 1,
+                explanation: 'การขาดจิตสาธารณะในระดับชาติจะทำให้เกิดความขัดแย้ง การทุจริตคอร์รัปชัน แก่งแย่งผลประโยชน์ และประเทศชาติล้าหลัง'
+            },
+            {
+                id: 'u3_10',
+                unit: 3,
+                unitTitle: 'หน่วยที่ 3: บทบาท หน้าที่ และความรับผิดชอบ',
+                question: 'ตาราง "ค่านิยมที่ควรปลูกฝัง" และ "ค่านิยมที่ควรแก้ไข" ข้อใดจัดอยู่ในกลุ่ม **ค่านิยมที่ควรปลูกฝัง**?',
+                options: [
+                    'การเห็นแก่เงินและนิยมความฟุ่มเฟือย',
+                    'การรักพวกพ้องในทางที่ผิด',
+                    'ความซื่อสัตย์สุจริต ความมีระเบียบวินัย และความรับผิดชอบ',
+                    'นิยมใช้สินค้าต่างประเทศมากกว่าสินค้าไทย'
+                ],
+                correct: 2,
+                explanation: 'ความซื่อสัตย์สุจริต มีระเบียบวินัย และความรับผิดชอบ จัดเป็นค่านิยมพื้นฐานที่ควรปลูกฝังให้เกิดขึ้นในสังคมไทย'
+            }
+        ];
+
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let userAnswers = {};
+        let selectedCategory = 'all';
+        let isTimerEnabled = true;
+        let isInstantFeedback = true;
+        let timerInterval = null;
+        let timeRemaining = 45; // seconds per question
+
+        window.onload = function() {
+            selectCategory('all');
+        };
+
+        function resetToHome() {
+            clearInterval(timerInterval);
+            document.getElementById('homeScreen').classList.remove('hidden');
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+        }
+
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            document.querySelectorAll('.mode-card').forEach(el => {
+                el.classList.remove('ring-2', 'ring-emerald-500', 'border-emerald-500', 'bg-emerald-50/50');
+                el.classList.add('border-slate-200');
+            });
+
+            const selectedEl = document.getElementById(`cat-${cat}`);
+            if (selectedEl) {
+                selectedEl.classList.remove('border-slate-200');
+                selectedEl.classList.add('ring-2', 'ring-emerald-500', 'border-emerald-500', 'bg-emerald-50/50');
+            }
+        }
+
+        function startQuiz() {
+            isTimerEnabled = document.getElementById('timerToggle').checked;
+            isInstantFeedback = document.getElementById('instantFeedbackToggle').checked;
+
+            if (selectedCategory === 'unit1') {
+                activeQuestions = QUESTION_BANK.filter(q => q.unit === 1);
+            } else if (selectedCategory === 'unit2') {
+                activeQuestions = QUESTION_BANK.filter(q => q.unit === 2);
+            } else if (selectedCategory === 'unit3') {
+                activeQuestions = QUESTION_BANK.filter(q => q.unit === 3);
+            } else {
+                activeQuestions = [...QUESTION_BANK];
+            }
+
+            activeQuestions.sort(() => Math.random() - 0.5);
+
+            currentIndex = 0;
+            userAnswers = {};
+
+            document.getElementById('homeScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = activeQuestions[currentIndex];
+            
+            document.getElementById('questionCategoryTag').innerText = q.unitTitle;
+            document.getElementById('questionIndexBadge').innerText = `ข้อที่ ${currentIndex + 1} จาก ${activeQuestions.length}`;
+            
+            const progressPercent = ((currentIndex + 1) / activeQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+
+            document.getElementById('questionText').innerText = `${currentIndex + 1}. ${q.question}`;
+
+            const expBox = document.getElementById('explanationBox');
+            expBox.classList.add('hidden');
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            const hasAnswered = userAnswers.hasOwnProperty(currentIndex);
+            const selectedOptIndex = userAnswers[currentIndex];
+
+            q.options.forEach((optText, optIdx) => {
+                const optBtn = document.createElement('button');
+                optBtn.className = `w-full text-left p-4 rounded-xl border text-sm md:text-base font-medium transition flex items-start space-x-3 cursor-pointer `;
+
+                if (hasAnswered) {
+                    if (optIdx === q.correct) {
+                        optBtn.className += 'bg-emerald-50 border-emerald-500 text-emerald-900 ring-1 ring-emerald-500';
+                    } else if (optIdx === selectedOptIndex && selectedOptIndex !== q.correct) {
+                        optBtn.className += 'bg-rose-50 border-rose-500 text-rose-900 ring-1 ring-rose-500';
+                    } else {
+                        optBtn.className += 'bg-slate-50/50 border-slate-200 text-slate-400 opacity-60';
+                    }
+                } else {
+                    optBtn.className += 'bg-white hover:bg-slate-50 border-slate-200 hover:border-emerald-400 text-slate-700 shadow-sm';
+                    optBtn.onclick = () => selectOption(optIdx);
+                }
+
+                const prefixChar = String.fromCharCode(65 + optIdx);
+                optBtn.innerHTML = `
+                    <span class="w-6 h-6 rounded-md bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">
+                        ${prefixChar}
+                    </span>
+                    <span class="flex-1">${optText}</span>
+                `;
+
+                optionsContainer.appendChild(optBtn);
+            });
+
+            if (hasAnswered && isInstantFeedback) {
+                showExplanation(selectedOptIndex === q.correct);
+            }
+
+            document.getElementById('prevBtn').disabled = (currentIndex === 0);
+            
+            if (currentIndex === activeQuestions.length - 1) {
+                document.getElementById('nextBtn').innerHTML = 'ส่งคำตอบ / ดูผลสอบ <i class="fa-solid fa-check-double ml-1"></i>';
+                document.getElementById('nextBtn').className = "px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 text-white text-sm font-bold shadow-lg transition cursor-pointer";
+            } else {
+                document.getElementById('nextBtn').innerHTML = 'ข้อถัดไป <i class="fa-solid fa-arrow-right ml-1"></i>';
+                document.getElementById('nextBtn').className = "px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow transition cursor-pointer";
+            }
+
+            if (isTimerEnabled) {
+                document.getElementById('timerDisplay').classList.remove('hidden');
+                startTimer();
+            } else {
+                document.getElementById('timerDisplay').classList.add('hidden');
+            }
+        }
+
+        function selectOption(optIdx) {
+            if (userAnswers.hasOwnProperty(currentIndex)) return;
+
+            clearInterval(timerInterval);
+            userAnswers[currentIndex] = optIdx;
+
+            const q = activeQuestions[currentIndex];
+            renderQuestion();
+        }
+
+        function showExplanation(isCorrect) {
+            const q = activeQuestions[currentIndex];
+            const expBox = document.getElementById('explanationBox');
+            const expIcon = document.getElementById('explanationIcon');
+            const expTitle = document.getElementById('explanationTitle');
+            const expText = document.getElementById('explanationText');
+
+            expBox.classList.remove('hidden');
+
+            if (isCorrect) {
+                expBox.className = "p-4 rounded-xl bg-emerald-50 border border-emerald-200 mb-6 transition-all duration-300";
+                expIcon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+                expTitle.className = "font-bold text-sm mb-1 text-emerald-900";
+                expTitle.innerText = "ตอบถูกต้อง!";
+            } else {
+                expBox.className = "p-4 rounded-xl bg-rose-50 border border-rose-200 mb-6 transition-all duration-300";
+                expIcon.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-600"></i>';
+                expTitle.className = "font-bold text-sm mb-1 text-rose-900";
+                expTitle.innerText = "ตอบไม่ถูกต้อง";
+            }
+
+            expText.innerText = q.explanation;
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeRemaining = 45;
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    if (!userAnswers.hasOwnProperty(currentIndex)) {
+                        userAnswers[currentIndex] = -1;
+                        renderQuestion();
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const secs = timeRemaining < 10 ? `0${timeRemaining}` : timeRemaining;
+            document.getElementById('timeLeftStr').innerText = `00:${secs}`;
+        }
+
+        function nextQuestion() {
+            clearInterval(timerInterval);
+            if (currentIndex < activeQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function prevQuestion() {
+            clearInterval(timerInterval);
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function quitQuiz() {
+            if (confirm('คุณต้องการออกจากแบบทดสอบกลางคันใช่หรือไม่? (ผลคะแนนจะไม่ถูกบันทึก)')) {
+                resetToHome();
+            }
+        }
+
+        function finishQuiz() {
+            clearInterval(timerInterval);
+
+            let totalQuestions = activeQuestions.length;
+            let correctCount = 0;
+            let unit1Total = 0, unit1Correct = 0;
+            let unit2Total = 0, unit2Correct = 0;
+            let unit3Total = 0, unit3Correct = 0;
+
+            activeQuestions.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                const isCorrect = (userAns === q.correct);
+
+                if (isCorrect) correctCount++;
+
+                if (q.unit === 1) {
+                    unit1Total++;
+                    if (isCorrect) unit1Correct++;
+                } else if (q.unit === 2) {
+                    unit2Total++;
+                    if (isCorrect) unit2Correct++;
+                } else if (q.unit === 3) {
+                    unit3Total++;
+                    if (isCorrect) unit3Correct++;
+                }
+            });
+
+            const percentage = Math.round((correctCount / totalQuestions) * 100);
+
+            document.getElementById('scoreText').innerText = `${correctCount} / ${totalQuestions}`;
+            document.getElementById('percentageText').innerText = `${percentage}%`;
+            document.getElementById('correctCountText').innerText = correctCount;
+            document.getElementById('wrongCountText').innerText = totalQuestions - correctCount;
+
+            const u1Pct = unit1Total > 0 ? Math.round((unit1Correct / unit1Total) * 100) : 0;
+            const u2Pct = unit2Total > 0 ? Math.round((unit2Correct / unit2Total) * 100) : 0;
+            const u3Pct = unit3Total > 0 ? Math.round((unit3Correct / unit3Total) * 100) : 0;
+
+            document.getElementById('unit1ScoreTag').innerText = `${unit1Correct}/${unit1Total} (${u1Pct}%)`;
+            document.getElementById('unit1Bar').style.width = `${u1Pct}%`;
+
+            document.getElementById('unit2ScoreTag').innerText = `${unit2Correct}/${unit2Total} (${u2Pct}%)`;
+            document.getElementById('unit2Bar').style.width = `${u2Pct}%`;
+
+            document.getElementById('unit3ScoreTag').innerText = `${unit3Correct}/${unit3Total} (${u3Pct}%)`;
+            document.getElementById('unit3Bar').style.width = `${u3Pct}%`;
+
+            const recBox = document.getElementById('recommendationBox');
+            if (percentage >= 80) {
+                recBox.innerHTML = `<strong><i class="fa-solid fa-star text-amber-500 mr-1"></i> ยอดเยี่ยมมาก!</strong> คุณมีความเข้าใจในเนื้อหารายวิชาศิลปะการใช้ชีวิตเป็นอย่างดี พร้อมสำหรับการสอบจริง`;
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            } else if (percentage >= 50) {
+                recBox.innerHTML = `<strong><i class="fa-solid fa-thumbs-up text-blue-500 mr-1"></i> ผ่านเกณฑ์ดี!</strong> แนะนำให้ทบทวนหน่วยที่ยังมีคะแนนน้อยเพิ่มเติมเพื่อความแม่นยำ`;
+            } else {
+                recBox.innerHTML = `<strong><i class="fa-solid fa-triangle-exclamation text-rose-500 mr-1"></i> ควรทบทวนเนื้อหาเพิ่ม!</strong> แนะนำให้อ่านชีทสรุปหน่วยที่ 1, 2 และ 3 อีกครั้งเพื่อความเข้าใจที่ครอบคลุม`;
+            }
+
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+        }
+
+        function reviewAnswers() {
+            isInstantFeedback = true;
+            currentIndex = 0;
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function openAiModal() {
+            document.getElementById('aiModal').classList.remove('hidden');
+        }
+
+        function closeAiModal() {
+            document.getElementById('aiModal').classList.add('hidden');
+        }
+
+        function openAiExplainModal() {
+            document.getElementById('aiExplainModal').classList.remove('hidden');
+        }
+
+        function closeAiExplainModal() {
+            document.getElementById('aiExplainModal').classList.add('hidden');
+        }
+
+        async function askAiExplanation() {
+            openAiExplainModal();
+            const expContent = document.getElementById('aiExplainContent');
+            expContent.innerHTML = `
+                <div class="flex items-center justify-center py-8 text-slate-400 space-x-2">
+                    <i class="fa-solid fa-circle-notch fa-spin text-indigo-500 text-2xl"></i>
+                    <span>กำลังเชื่อมต่อ Gemini AI วิเคราะห์เนื้อหาบทเรียน...</span>
+                </div>
+            `;
+
+            const currentQ = activeQuestions[currentIndex];
+            const systemPrompt = "คุณคืออาจารย์ผู้เชี่ยวชาญวิชาศิลปะการใช้ชีวิต (Art of Living) ของมหาวิทยาลัย จงอธิบายหลักการ เหตุผล และบริบทของคำถามต่อไปนี้อย่างละเอียดแต่เข้าใจง่าย ใช้ภาษาไทยที่สุภาพเป็นกันเอง";
+            const userPrompt = `
+คำถาม: ${currentQ.question}
+ตัวเลือกเฉลยที่ถูกต้อง: ${currentQ.options[currentQ.correct]}
+คำอธิบายเดิม: ${currentQ.explanation}
+
+ช่วยขยายความอธิบายเพิ่มเติมเกี่ยวกับหัวข้อนี้ เชื่อมโยงกับวิถีชีวิตจริงของนักศึกษา เพื่อให้เข้าใจและจำได้แม่นยำสำหรับการสอบ
+            `;
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: userPrompt }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (text) {
+                    expContent.innerHTML = `<div class="prose text-xs md:text-sm text-slate-800 whitespace-pre-line">${escapeHtml(text)}</div>`;
+                } else {
+                    expContent.innerHTML = `<p class="text-rose-500">ไม่สามารถดึงข้อมูลจาก AI ได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง</p>`;
+                }
+            } catch (err) {
+                expContent.innerHTML = `<p class="text-rose-500">เกิดข้อผิดพลาดในการเชื่อมต่อ: ${err.message}</p>`;
+            }
+        }
+
+        async function generateAiQuiz() {
+            const topic = document.getElementById('aiTopicSelect').value;
+            const count = parseInt(document.getElementById('aiCountSelect').value);
+            const btn = document.getElementById('generateAiQuestionsBtn');
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> กำลังสร้างข้อสอบด้วย AI...`;
+
+            const systemPrompt = "คุณคือผู้สร้างข้อสอบวิชาศิลปะการใช้ชีวิต (Art of Living) จงสร้างข้อสอบปรนัย 4 ตัวเลือก พร้อมเฉลยและคำอธิบายภาษาไทยตรงตามเนื้อหาที่กำหนด";
+            const userPrompt = `สร้างข้อสอบจำนวน ${count} ข้อ สำหรับหัวข้อ: "${topic}" โดยสร้างรูปแบบ JSON ดังนี้`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                "question": { "type": "STRING" },
+                                "options": {
+                                    "type": "ARRAY",
+                                    "items": { "type": "STRING" }
+                                },
+                                "correct": { "type": "INTEGER" },
+                                "explanation": { "type": "STRING" }
+                            },
+                            "propertyOrdering": ["question", "options", "correct", "explanation"]
+                        }
+                    }
+                },
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                const jsonText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (jsonText) {
+                    const generatedQuestions = JSON.parse(jsonText);
+                    
+                    const formattedQ = generatedQuestions.map((q, idx) => ({
+                        id: `ai_${Date.now()}_${idx}`,
+                        unit: topic.includes('หน่วยที่ 1') ? 1 : topic.includes('หน่วยที่ 2') ? 2 : 3,
+                        unitTitle: `AI Generated: ${topic.substring(0, 20)}...`,
+                        question: q.question,
+                        options: q.options,
+                        correct: q.correct,
+                        explanation: q.explanation
+                    }));
+
+                    activeQuestions = formattedQ;
+                    currentIndex = 0;
+                    userAnswers = {};
+
+                    closeAiModal();
+                    document.getElementById('homeScreen').classList.add('hidden');
+                    document.getElementById('quizScreen').classList.remove('hidden');
+                    renderQuestion();
+                }
+            } catch (err) {
+                alert('ไม่สามารถสร้างข้อสอบได้ในขณะนี้: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-sparkles mr-2"></i> สร้างแบบทดสอบเลย`;
+            }
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+    </script>
+</body>
+</html>
